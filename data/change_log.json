@@ -1,0 +1,30 @@
+{
+  "45892": [
+    {
+      "date": "2026-07-01",
+      "event": "promotion_to_supervisor",
+      "perms_granted": ["APPROVE_ORDER"],
+      "ticket": "IT-23451",
+      "compliance_review": false
+    }
+  ],
+  "78234": [
+    {
+      "date": "2025-01-15",
+      "event": "manual_grant",
+      "perms_granted": ["CREATE_BENEFICIARY", "PROCESS_PAYMENT"],
+      "ticket": null,
+      "compliance_review": false
+    }
+  ],
+  "11001": [
+    {
+      "date": "2024-06-01",
+      "event": "role_assign",
+      "perms_granted": ["VIEW_TRANSACTIONS", "CREATE_TRANSACTION"],
+      "ticket": "IT-10001",
+      "compliance_review": true
+    }
+  ],
+  "11002": []
+}

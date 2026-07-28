@@ -1,0 +1,20 @@
+[
+  {
+    "perm_a": "CREATE_ORDER",
+    "perm_b": "APPROVE_ORDER",
+    "risk": "CRITICO",
+    "policy": "SOD-TES-01"
+  },
+  {
+    "perm_a": "CREATE_BENEFICIARY",
+    "perm_b": "PROCESS_PAYMENT",
+    "risk": "CRITICO",
+    "policy": "SOD-TES-02"
+  },
+  {
+    "perm_a": "VIEW_TRANSACTIONS",
+    "perm_b": "CREATE_TRANSACTION",
+    "risk": "BAJO",
+    "policy": "SOD-TES-03"
+  }
+]

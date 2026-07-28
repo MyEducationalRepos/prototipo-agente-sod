@@ -1,0 +1,17 @@
+{
+  "45892": [
+    {"permission": "CREATE_ORDER", "count_90d": 45},
+    {"permission": "APPROVE_ORDER", "count_90d": 0}
+  ],
+  "78234": [
+    {"permission": "CREATE_BENEFICIARY", "count_90d": 3},
+    {"permission": "PROCESS_PAYMENT", "count_90d": 2}
+  ],
+  "11001": [
+    {"permission": "VIEW_TRANSACTIONS", "count_90d": 120},
+    {"permission": "CREATE_TRANSACTION", "count_90d": 8}
+  ],
+  "11002": [
+    {"permission": "VIEW_TRANSACTIONS", "count_90d": 40}
+  ]
+}

@@ -7,7 +7,8 @@
 | OpenSpec change `sod-agent-prototype` | Archived → `openspec/changes/archive/2026-07-28-sod-agent-prototype/` |
 | Main specs | `sod-scan`, `sod-investigate` synced |
 | Deterministic fixture tests | Pass (`uv run pytest`) |
-| Gradio UI | Local `127.0.0.1:7860` |
+| Gradio UI | Local `127.0.0.1:7860` (restart before class if curl fails) |
+| Last audit | 28-07-26 19:50 — pytest 6/6; tool descriptions ES |
 | Docker / DB | Out of scope |
 
 ## Stack

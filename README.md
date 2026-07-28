@@ -33,11 +33,39 @@ La matriz y el cruce son **deterministas**. El LLM solo orquesta e interpreta.
 
 ---
 
-## Los datos (casos de clase)
+## Los datos (`data/`)
 
-Cuatro usuarios. El agente filtra por `dept=tesorería` (Luis de crédito queda fuera del scan típico).
+Simulan fuentes de un banco. Son JSON editables; no hay base de datos. Cada archivo responde a una pregunta de auditoría distinta.
 
-### Matriz SOD (`sod_matrix.json`)
+| Archivo | Equivalente en el banco | Pregunta que responde |
+|---------|-------------------------|------------------------|
+| `users.json` | Directorio / IAM (quién existe) | ¿Quiénes hay y en qué área? |
+| `permissions.json` | Perfiles / roles IAM | ¿Qué puede hacer cada usuario? |
+| `sod_matrix.json` | Política de segregación de funciones | ¿Qué pares de permisos están prohibidos? |
+| `activity.json` | Logs de aplicación (90 días) | ¿Usó de verdad esos privilegios? |
+| `change_log.json` | Auditoría de cambios de acceso + tickets | ¿Cómo y con qué justificación se asignó? |
+
+### `users.json`
+
+Lista de personas. Campos: `user_id`, `name`, `dept`.
+
+El agente suele filtrar `dept=tesorería`. Luis (`11002`, crédito) existe para mostrar que el scan no mezcla áreas.
+
+### `permissions.json`
+
+Mapa `user_id` → lista de códigos de permiso (por ejemplo `CREATE_ORDER`).
+
+Es el “perfil efectivo” del usuario. Sin este archivo no se puede detectar conflicto.
+
+### `sod_matrix.json`
+
+Reglas de negocio SOD. Cada fila es un par incompatible:
+
+- `perm_a` / `perm_b`: permisos que no deben coincidir en la misma persona
+- `risk`: `CRITICO` o `BAJO`
+- `policy`: código de política (p. ej. `SOD-TES-01`)
+
+La evaluación del cruce es **código determinista** (`conflicts_for` en `tools.py`), no invento del modelo.
 
 | Par de permisos | Riesgo | Política |
 |-----------------|--------|----------|
@@ -45,7 +73,26 @@ Cuatro usuarios. El agente filtra por `dept=tesorería` (Luis de crédito queda 
 | `CREATE_BENEFICIARY` + `PROCESS_PAYMENT` | CRÍTICO | SOD-TES-02 |
 | `VIEW_TRANSACTIONS` + `CREATE_TRANSACTION` | BAJO | SOD-TES-03 |
 
-### Narrativas esperadas
+### `activity.json`
+
+Uso real por permiso en los últimos 90 días. Por usuario: lista de `{ permission, count_90d }`.
+
+Sirve para clasificar:
+
+- **técnico**: el par existe en IAM, pero como máximo un lado tiene `count_90d > 0`
+- **real**: ambos lados del par tienen uso (`count_90d > 0`)
+
+### `change_log.json`
+
+Historial de cómo se otorgaron permisos. Por usuario: eventos con `date`, `event`, `perms_granted`, `ticket` (o `null`), `compliance_review` (`true`/`false`).
+
+Sirve para el origen del hallazgo: promoción, grant manual, ticket IT, revisión de cumplimiento.
+
+---
+
+## Narrativas esperadas (casos de clase)
+
+Cuatro usuarios; el scan típico mira tesorería.
 
 **Juan García (`45892`) — violación técnica crítica**
 
@@ -73,7 +120,7 @@ Cuatro usuarios. El agente filtra por `dept=tesorería` (Luis de crédito queda 
 - Solo `VIEW_TRANSACTIONS`; sin par conflictivo.
 - Sirve para mostrar el filtro por departamento.
 
-Archivos en `data/`: editables para inventar nuevos escenarios en vivo.
+En clase: edita un JSON, predice el resultado, vuelve a ejecutar el agente.
 
 ---
 

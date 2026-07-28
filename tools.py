@@ -50,31 +50,31 @@ def change_log_for(user_id: str) -> dict:
     return {"user_id": uid, "change_log": _load("change_log.json").get(uid, [])}
 
 
-@tool("list_users", "List users (optional dept filter)", {"dept": str})
+@tool("list_users", "Lista usuarios; filtra por dept (ej. tesorería)", {"dept": str})
 async def list_users(args):
     return _text(users_by_dept(args.get("dept") or ""))
 
 
-@tool("get_permissions", "Get permissions for a user_id", {"user_id": str})
+@tool("get_permissions", "Obtiene permisos IAM de un user_id", {"user_id": str})
 async def get_permissions(args):
     return _text(permissions_for(args["user_id"]))
 
 
 @tool(
     "check_sod_matrix",
-    "Find SOD conflicts. Pass permissions as comma-separated string.",
+    "Detecta conflictos SOD. Pasa permisos separados por coma en permissions_csv.",
     {"permissions_csv": str},
 )
 async def check_sod_matrix(args):
     return _text(conflicts_for(args.get("permissions_csv") or ""))
 
 
-@tool("get_activity", "Activity counts last 90 days for user_id", {"user_id": str})
+@tool("get_activity", "Conteos de uso de permisos en últimos 90 días", {"user_id": str})
 async def get_activity(args):
     return _text(activity_for(args["user_id"]))
 
 
-@tool("get_change_log", "Permission change log for user_id", {"user_id": str})
+@tool("get_change_log", "Historial de asignación de permisos y tickets", {"user_id": str})
 async def get_change_log(args):
     return _text(change_log_for(args["user_id"]))
 

@@ -193,6 +193,16 @@ uv sync --python /opt/homebrew/bin/python3.12
 cp .env.example .env   # ANTHROPIC_API_KEY=...
 ```
 
+Opcional — trazas en [LangSmith](https://smith.langchain.com):
+
+```
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=...
+LANGSMITH_PROJECT=sod-agent-prototype
+```
+
+Con tracing activo, cada scan crea un run con costo (USD), latencia (ms) y herramientas usadas. Sin esas variables, el agente funciona igual.
+
 ## Ejecutar
 
 ```bash

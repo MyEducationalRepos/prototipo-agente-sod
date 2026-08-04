@@ -7,10 +7,12 @@ from claude_agent_sdk import (
     ClaudeAgentOptions,
     ResultMessage,
     TextBlock,
+    ToolUseBlock,
     query,
 )
 
 from tools import build_server
+from tracing import ScanMetrics, format_metrics_footer, publish_scan_trace
 
 SYSTEM = """Eres auditor SOD de tesorería en ChileBankCorp.
 Público: auditores chilenos. TODO el texto visible DEBE estar en español de Chile.
@@ -67,16 +69,39 @@ async def run_scan(prompt: str | None = None) -> str:
             "[error] Falta ANTHROPIC_API_KEY. "
             "Copia .env.example a .env y define la clave."
         )
-    # Solo el último bloque de texto: evita narraciones intermedias (a menudo en inglés).
+
+    user_prompt = prompt or DEFAULT_PROMPT
     final = ""
     errors: list[str] = []
-    async for message in query(prompt=prompt or DEFAULT_PROMPT, options=build_options()):
+    tools: list[str] = []
+    result_msg: ResultMessage | None = None
+
+    async for message in query(prompt=user_prompt, options=build_options()):
         if isinstance(message, AssistantMessage):
             for block in message.content:
-                if isinstance(block, TextBlock) and block.text.strip():
+                if isinstance(block, ToolUseBlock):
+                    tools.append(block.name)
+                elif isinstance(block, TextBlock) and block.text.strip():
                     final = block.text.strip()
-        elif isinstance(message, ResultMessage) and message.is_error:
-            errors.append(f"[error] {message.result}")
+        elif isinstance(message, ResultMessage):
+            result_msg = message
+            if message.is_error:
+                errors.append(f"[error] {message.result}")
+
     if errors:
-        return "\n".join(errors)
-    return final or "(sin respuesta)"
+        report = "\n".join(errors)
+    else:
+        report = final or "(sin respuesta)"
+
+    metrics = ScanMetrics(
+        tools=tools,
+        cost_usd=result_msg.total_cost_usd if result_msg else None,
+        duration_ms=result_msg.duration_ms if result_msg else None,
+        duration_api_ms=result_msg.duration_api_ms if result_msg else None,
+        num_turns=result_msg.num_turns if result_msg else None,
+    )
+    publish_scan_trace(user_prompt, report, metrics)
+    footer = format_metrics_footer(metrics)
+    if footer and not errors:
+        report = f"{report}\n\n---\n{footer}"
+    return report

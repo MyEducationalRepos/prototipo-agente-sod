@@ -93,12 +93,19 @@ CSS = f"""
   border-radius: 8px;
   padding: 0.75rem 1rem;
   font-weight: 700;
+  font-size: 1rem;
   margin: 0.5rem 0 1rem 0;
 }}
 .ripley-status-run {{
   background: #FFF4E5;
   border-color: {GOLD};
+  border-width: 3px;
+  font-size: 1.1rem;
+  box-shadow: 0 0 0 3px rgba(255, 184, 28, 0.35);
   animation: ripley-pulse 1.2s ease-in-out infinite;
+}}
+.ripley-status-run::before {{
+  content: "⏳ ";
 }}
 .ripley-report {{
   color: {TEXT} !important;
@@ -180,7 +187,7 @@ def _estado_ejecutando():
         '<p class="ripley-status ripley-status-run">'
         "Ejecutando el agente SOD… Puede tardar unos 30 segundos. "
         "No cierres esta ventana.</p>",
-        gr.update(interactive=False, value="Ejecutando…"),
+        gr.update(interactive=False, value="⏳ Ejecutando…"),
         gr.update(interactive=False),
     )
 

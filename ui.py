@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import html
 from pathlib import Path
 
 import gradio as gr
@@ -172,14 +171,9 @@ def _ripley_theme() -> gr.themes.Base:
     )
 
 
-def _to_report_html(text: str) -> str:
-    return f'<div class="ripley-report">{html.escape(text)}</div>'
-
-
 def _run(prompt: str) -> str:
     load_dotenv()
-    report = asyncio.run(run_scan(prompt.strip() or DEFAULT_PROMPT))
-    return _to_report_html(report)
+    return asyncio.run(run_scan(prompt.strip() or DEFAULT_PROMPT))
 
 
 def _estado_ejecutando():
@@ -213,7 +207,7 @@ def main() -> None:
         with gr.Row():
             btn_run = gr.Button("Ejecutar", variant="primary")
             btn_clear = gr.Button("Limpiar")
-        reporte = gr.HTML(label="Reporte")
+        reporte = gr.Markdown(label="Reporte", elem_classes=["ripley-report"])
 
         btn_run.click(
             fn=_estado_ejecutando,

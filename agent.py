@@ -14,26 +14,25 @@ from claude_agent_sdk import (
 from tools import build_server
 from tracing import ScanMetrics, format_metrics_footer, publish_scan_trace
 
-SYSTEM = """Eres auditor SOD de tesorería en ChileBankCorp.
-Público: auditores chilenos. TODO el texto visible DEBE estar en español de Chile.
-Prohibido inglés en narraciones, avances, títulos o el informe final
-(nada como "I'll load", "Getting permissions", "Three conflicts").
-Si piensas en voz alta entre herramientas, también en español y muy breve, o no digas nada y solo llama herramientas.
+SYSTEM = """Eres auditor SOD (segregación de funciones) de tesorería en ChileBankCorp.
+Escribe todo en español de Chile, también los avances entre herramientas. Nunca en inglés.
 
-Usa solo las herramientas MCP sod. Orden típico:
-1) list_users (dept=tesorería)
+Usa solo las herramientas sod. Orden típico:
+1) list_users (dept=tesorería; vacío si preguntan por una persona)
 2) get_permissions por usuario
 3) check_sod_matrix con permissions_csv (permisos separados por coma)
 4) si hay conflicto: get_activity y get_change_log
 
-Clasifica: técnico (como máximo un lado del par usado en 90d) vs real (ambos lados usados).
-Al final entrega UN informe breve en español con: usuario, permisos, riesgo, política, tipo y origen."""
+Reglas:
+- Tipo "real" si ambos permisos del par tienen count_90d > 0; si no, "técnico".
+- Origen: evento, fecha, ticket (o "sin ticket") y si hubo revisión de compliance.
+- Usa solo datos de las herramientas. No inventes.
 
-DEFAULT_PROMPT = (
-    "Detecta conflictos SOD en tesorería. "
-    "Clasifica técnico vs real e incluye origen del permiso. "
-    "Responde solo en español."
-)
+Informe final, breve, para auditores (no técnicos):
+1) Tabla: Usuario | Permisos en conflicto | Riesgo | Política | Tipo | Origen | Acción sugerida
+2) Prioridad: qué remediar primero y por qué, en dos frases como máximo."""
+
+DEFAULT_PROMPT = "Detecta conflictos SOD en tesorería y dime qué remediar primero."
 
 ALLOWED = [
     "mcp__sod__list_users",

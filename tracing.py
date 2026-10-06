@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections import Counter
 from dataclasses import dataclass, field
 
 
@@ -22,26 +23,30 @@ def tracing_enabled() -> bool:
     return bool((os.getenv("LANGSMITH_API_KEY") or "").strip())
 
 
+EVIDENCE_LABELS = {
+    "mcp__sod__list_users": "Directorio de usuarios",
+    "mcp__sod__get_permissions": "Permisos IAM",
+    "mcp__sod__check_sod_matrix": "Matriz SOD",
+    "mcp__sod__get_activity": "Actividad 90 días",
+    "mcp__sod__get_change_log": "Historial de cambios",
+}
+
+
 def format_metrics_footer(metrics: ScanMetrics) -> str:
-    tools = ", ".join(metrics.tools) if metrics.tools else "(ninguna)"
-    cost = (
-        f"USD {metrics.cost_usd:.6f}"
-        if metrics.cost_usd is not None
-        else "n/d"
-    )
-    lat = (
-        f"{metrics.duration_ms} ms"
+    """Audit trail in plain language: which evidence the agent read, time and cost."""
+    counts = Counter(EVIDENCE_LABELS[t] for t in metrics.tools if t in EVIDENCE_LABELS)
+    trail = " · ".join(f"{k} ({v})" for k, v in counts.items()) or "ninguna"
+    secs = (
+        f"{metrics.duration_ms / 1000:.0f} s"
         if metrics.duration_ms is not None
         else "n/d"
     )
-    turns = str(metrics.num_turns) if metrics.num_turns is not None else "n/d"
-    return (
-        "### Métricas\n"
-        f"- Costo: {cost}\n"
-        f"- Latencia: {lat}\n"
-        f"- Turnos: {turns}\n"
-        f"- Herramientas: {tools}"
+    cost = (
+        f"USD {metrics.cost_usd:.3f}".replace(".", ",")
+        if metrics.cost_usd is not None
+        else "n/d"
     )
+    return f"### Evidencia consultada\n{trail}\n\nTiempo: {secs} · Costo: {cost}"
 
 
 def publish_scan_trace(prompt: str, report: str, metrics: ScanMetrics) -> None:

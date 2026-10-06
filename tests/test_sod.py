@@ -41,3 +41,18 @@ def test_juan_technical_activity_shape():
 def test_maria_manual_grant_no_ticket():
     log = change_log_for("78234")["change_log"]
     assert log and log[0]["ticket"] is None
+
+
+def test_save_activity_roundtrip(tmp_path, monkeypatch):
+    import pytest
+
+    import tools
+
+    monkeypatch.setattr(tools, "DATA", tmp_path)
+    (tmp_path / "users.json").write_text(
+        '[{"user_id": "45892", "name": "Juan", "dept": "x"}]'
+    )
+    tools.save_activity([["45892", "Juan", "APPROVE_ORDER", "5"]])
+    assert tools.activity_rows() == [["45892", "Juan", "APPROVE_ORDER", 5]]
+    with pytest.raises(ValueError):
+        tools.save_activity([["45892", "Juan", "APPROVE_ORDER", -1]])

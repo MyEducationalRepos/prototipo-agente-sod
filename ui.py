@@ -9,6 +9,14 @@ import gradio as gr
 from dotenv import load_dotenv
 
 from agent import DEFAULT_PROMPT, run_scan
+from tools import activity_rows, change_rows, matrix_rows, save_activity, user_rows
+
+EXAMPLES = [
+    DEFAULT_PROMPT,
+    "Investiga a María Pérez: ¿cómo obtuvo sus permisos y qué corrección propones?",
+    "¿Por qué Juan García tiene un conflicto si nunca aprobó una orden?",
+    "¿Ana Soto requiere la misma urgencia que María Pérez? Justifica.",
+]
 
 PURPLE = "#5F2D87"
 PURPLE_DARK = "#462064"
@@ -180,7 +188,7 @@ def _estado_ejecutando():
     return (
         '<p class="ripley-status ripley-status-run">'
         "Ejecutando el agente SOD… Puede tardar unos 30 segundos. "
-        "No cierres esta ventana.</p>",
+        "No cierre esta ventana.</p>",
         gr.update(interactive=False, value="⏳ Ejecutando…"),
         gr.update(interactive=False),
     )
@@ -194,20 +202,61 @@ def _estado_listo():
     )
 
 
+def _guardar_actividad(rows: list[list]) -> list[list]:
+    try:
+        save_activity(rows)
+    except (TypeError, ValueError):
+        raise gr.Error("Usos 90 días debe ser un número entero mayor o igual a 0.")
+    gr.Info("Actividad guardada. Ejecute de nuevo el agente.")
+    return activity_rows()
+
+
 def main() -> None:
     with gr.Blocks(title="SOD Tesorería — Banco Ripley") as ui:
         gr.HTML('<div class="ripley-bar"></div>')
         gr.HTML(
             '<h1 class="ripley-title">SOD Tesorería</h1>'
-            '<p class="ripley-sub">Agente de segregación de funciones '
-            "(Claude Agent SDK).</p>"
+            '<p class="ripley-sub">Asistente que revisa conflictos de segregación '
+            "de funciones (SOD) con evidencia de IAM, uso y tickets.</p>"
         )
         estado = gr.HTML('<p class="ripley-status">Listo.</p>')
-        pregunta = gr.Textbox(label="Pregunta", value=DEFAULT_PROMPT, lines=3)
+        pregunta = gr.Textbox(label="Pregunta", value=DEFAULT_PROMPT, lines=2)
+        gr.Examples(EXAMPLES, inputs=pregunta, label="Preguntas de ejemplo")
         with gr.Row():
             btn_run = gr.Button("Ejecutar", variant="primary")
             btn_clear = gr.Button("Limpiar")
         reporte = gr.Markdown(label="Reporte", elem_classes=["ripley-report"])
+
+        with gr.Accordion("Evidencias (datos de demo)", open=False):
+            gr.Dataframe(
+                matrix_rows(),
+                headers=["Permiso A", "Permiso B", "Riesgo", "Política"],
+                label="Matriz SOD: pares prohibidos",
+                interactive=False,
+            )
+            gr.Dataframe(
+                user_rows(),
+                headers=["ID", "Nombre", "Área", "Permisos IAM"],
+                label="Usuarios y permisos IAM",
+                interactive=False,
+            )
+            gr.Dataframe(
+                change_rows(),
+                headers=["ID", "Fecha", "Evento", "Permisos", "Ticket", "Compliance"],
+                label="Historial de cambios de acceso",
+                interactive=False,
+            )
+            actividad = gr.Dataframe(
+                activity_rows(),
+                headers=["ID", "Nombre", "Permiso", "Usos 90 días"],
+                datatype=["str", "str", "str", "number"],
+                label="Actividad 90 días (editable: cambie un número y guarde)",
+                type="array",
+                interactive=True,
+            )
+            gr.Button("Guardar actividad").click(
+                _guardar_actividad, inputs=actividad, outputs=actividad
+            )
 
         btn_run.click(
             fn=_estado_ejecutando,
@@ -237,6 +286,9 @@ def main() -> None:
         server_port=7860,
         theme=_ripley_theme(),
         css=CSS,
+        # Force light theme: a dark OS theme hid labels on class laptops.
+        head="<script>if (!location.search.includes('__theme')) "
+        "location.replace('?__theme=light')</script>",
         allowed_paths=[str(ASSETS)],
     )
 

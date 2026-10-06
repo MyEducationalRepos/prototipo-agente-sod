@@ -8,8 +8,8 @@
 | LangSmith | Archived → `openspec/changes/archive/2026-08-03-langsmith-observability/` |
 | Main specs | `sod-scan`, `sod-investigate`, `langsmith-trace`, `ripley-ui-brand` |
 | Deterministic fixture tests | Pass (`uv run pytest`) |
-| Gradio UI | Ripley theme on `127.0.0.1:7860` (logo + purple/red/gold) |
-| Last audit | 03-08-26 22:30 — pytest 9/9; UI 200; ruff clean; uncommitted WIP |
+| Gradio UI | Ripley theme on `127.0.0.1:7860`, forced light; example questions; editable evidence panel |
+| Last audit | 06-10-26 — pytest 10/10; UI 200; live scan OK (table + priority); audience: auditors, not developers |
 | Docker / DB | Out of scope |
 
 ## Stack
